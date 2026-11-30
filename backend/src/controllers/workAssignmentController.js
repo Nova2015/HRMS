@@ -151,7 +151,7 @@ export const createWorkAssignment = async (req, res) => {
         const assignment = await WorkAssignment.create({
             _id: assignmentId,
             rootAssignment: assignmentId,
-            title, description, department,
+            title, description, department, team,
             assignedBy: req.user.employeeId,
             assignedTo: target.employee._id,
             reviewer,
