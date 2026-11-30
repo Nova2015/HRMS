@@ -9,7 +9,8 @@ import {
     updateMyWorkStatus,
     reviewWorkAssignment,
     delegateWorkAssignment,
-    createWorkAssignment
+    createWorkAssignment,
+    getTeamLeaderWorkFilter
 } from "../src/controllers/workAssignmentController.js";
 
 const IDS = {
@@ -226,6 +227,18 @@ test("manager cannot create an assignment outside their department", async () =>
         Employee.findOne = originals.employeeFindOne;
         Team.findOne = originals.teamFindOne;
     }
+});
+
+
+test("Team Leader work visibility is limited to own assignments and own delegations", () => {
+    const filter = getTeamLeaderWorkFilter(IDS.employee);
+    assert.deepEqual(filter, {
+        $or: [
+            { assignedTo: IDS.employee },
+            { assignedBy: IDS.employee }
+        ]
+    });
+    assert.equal("team" in filter, false);
 });
 
 test.after(() => {
