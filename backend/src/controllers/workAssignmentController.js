@@ -147,8 +147,11 @@ export const createWorkAssignment = async (req, res) => {
         const days = Number(givenDays);
         const now = new Date();
         const reviewer = access.employee?._id || req.user.employeeId;
+        const assignmentId = new mongoose.Types.ObjectId();
         const assignment = await WorkAssignment.create({
-            title, description, department, team,
+            _id: assignmentId,
+            rootAssignment: assignmentId,
+            title, description, department,
             assignedBy: req.user.employeeId,
             assignedTo: target.employee._id,
             reviewer,
@@ -163,8 +166,6 @@ export const createWorkAssignment = async (req, res) => {
                 toStatus: "assigned"
             }]
         });
-        assignment.rootAssignment = assignment._id;
-        await assignment.save();
         return res.status(201).json({
             success: true,
             message: "Work assigned successfully",
