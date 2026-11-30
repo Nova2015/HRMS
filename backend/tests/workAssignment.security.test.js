@@ -157,6 +157,48 @@ test("team leader cannot delegate a parent assignment owned by another employee"
     }
 });
 
+test("team leader cannot delegate work to an employee in another team", async () => {
+    const actor = {
+        _id: new mongoose.Types.ObjectId(IDS.employee),
+        department: new mongoose.Types.ObjectId(IDS.department),
+        team: new mongoose.Types.ObjectId(IDS.team),
+        designation: { name: "Team Leader" }
+    };
+    const outsideMember = {
+        _id: new mongoose.Types.ObjectId(IDS.otherEmployee),
+        department: new mongoose.Types.ObjectId(IDS.department),
+        team: new mongoose.Types.ObjectId(IDS.otherDepartment),
+        designation: { name: "Engineer" }
+    };
+    let employeeLookups = 0;
+    WorkAssignment.findById = async () => ({
+        _id: new mongoose.Types.ObjectId(IDS.assignment),
+        assignedTo: new mongoose.Types.ObjectId(IDS.employee),
+        status: "in_progress",
+        department: new mongoose.Types.ObjectId(IDS.department),
+        team: new mongoose.Types.ObjectId(IDS.team),
+        rootAssignment: new mongoose.Types.ObjectId(IDS.assignment),
+        delegationDepth: 0,
+        priority: "medium",
+        title: "Production report",
+        description: ""
+    });
+    Employee.findOne = () => employeeQuery(employeeLookups++ === 0 ? actor : outsideMember);
+    try {
+        const res = response();
+        await delegateWorkAssignment(request({
+            body: { assignedTo: IDS.otherEmployee, givenDays: 3 },
+            user: { userId: IDS.employee, employeeId: IDS.employee, role: "team_leader" }
+        }), res);
+        assert.equal(res.statusCode, 400);
+        assert.match(res.body.message, /active employee from your team/);
+        assert.equal(employeeLookups, 2);
+    } finally {
+        WorkAssignment.findById = originals.workFindById;
+        Employee.findOne = originals.employeeFindOne;
+    }
+});
+
 test("manager cannot create an assignment outside their department", async () => {
     const manager = {
         _id: new mongoose.Types.ObjectId(IDS.manager),
