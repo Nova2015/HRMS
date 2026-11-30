@@ -9,6 +9,7 @@ import {
   UserRound, X, XCircle, Wrench
 } from "lucide-react";
 import AuthGuard from "../components/AuthGuard";
+import WorkAssignmentsPanel from "../work-assignments/WorkAssignmentsPanel";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 const categories = [
@@ -309,6 +310,7 @@ function HelpdeskContent() {
           )}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-5 py-3 text-xs text-slate-400"><span>Showing up to 200 latest tickets</span><span className="inline-flex items-center gap-1"><ShieldCheck size={13} />Private ticket access</span></div>
         </section>
+        <WorkAssignmentsPanel />
         <p className="mt-4 text-center text-xs text-slate-400">Employees can view tickets they created or were assigned. Managers are limited to their department; Founder Manager and Admin have organization-wide access.</p>
       </div>
     </main>
