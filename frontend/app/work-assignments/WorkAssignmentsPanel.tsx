@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import Link from "next/link";
-import { ArrowLeft, ClipboardList, RefreshCw, Plus, GitBranch, CheckCircle2, RotateCcw, Clock3 } from "lucide-react";
+import { ClipboardList, Plus, GitBranch, CheckCircle2, RotateCcw, Clock3 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 type Role = "admin" | "hr" | "manager" | "team_leader" | "employee";
@@ -133,29 +132,17 @@ export default function WorkAssignmentsPanel() {
     finally { setBusy(false); }
   };
 
-  const stat = (label: string, count: number) => <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-medium text-slate-500">{label}</p><p className="mt-1 text-2xl font-bold text-slate-900">{count}</p></div>;
 
   return (
-    <section id="work-assignment" className="scroll-mt-24 min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div><Link href="/" className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-700"><ArrowLeft size={15}/>Dashboard</Link>
-            <div className="flex items-center gap-3"><span className="rounded-xl bg-indigo-600 p-3 text-white"><ClipboardList size={22}/></span><div><h1 className="text-2xl font-bold text-slate-900">Work Assignment &amp; Tracking</h1><p className="text-sm text-slate-500">Assign, delegate, track progress and review completion.</p></div></div>
-          </div>
-          <div className="flex gap-2"><button type="button" onClick={() => void load()} disabled={loading || busy} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700"><RefreshCw size={15} className="inline mr-1"/>Refresh</button>
-            {canCreate && <button type="button" onClick={() => setShowCreate(!showCreate)} className={buttonClass}><Plus size={16}/>Assign Work</button>}
-          </div>
+    <section id="work-assignment" className="w-full">
+      <div className="mx-auto w-full max-w-7xl">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div><h1 className="text-xl font-bold text-slate-900">Work Assignment &amp; Tracking</h1><p className="mt-1 text-sm text-slate-500">Assign, delegate, track progress and review completion.</p></div>
+          {canCreate && <button type="button" onClick={() => setShowCreate(!showCreate)} className={buttonClass}><Plus size={16}/>Assign Work</button>}
         </header>
 
         {error && <div role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</div>}
         {notice && <div role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</div>}
-
-        <section className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {stat("Total visible work", myItems.length)}
-          {stat("In progress", myItems.filter((x) => x.status === "in_progress").length)}
-          {stat("Awaiting review", myItems.filter((x) => x.status === "submitted_for_review" && idOf(x.reviewer) !== "").length)}
-          {stat("Completed", myItems.filter((x) => x.status === "completed").length)}
-        </section>
 
         {showCreate && canCreate && <form onSubmit={createWork} className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-4 text-lg font-bold text-slate-900">New Work Assignment</h2>
@@ -171,9 +158,9 @@ export default function WorkAssignmentsPanel() {
           <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => setShowCreate(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm">Cancel</button><button disabled={busy} className={buttonClass}>Save Assignment</button></div>
         </form>}
 
-        {loading ? <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">Loading work assignments…</div>
-          : myItems.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center"><ClipboardList className="mx-auto mb-3 text-slate-400" size={30}/><h2 className="font-semibold text-slate-800">No work assignments yet</h2><p className="mt-1 text-sm text-slate-500">New work assigned to you or your permitted workspace will appear here.</p></div>
-          : <div className="space-y-4">{myItems.map((item) => {
+        {loading ? <div className="rounded-lg border border-slate-200 bg-white p-5 text-center text-sm text-slate-500">Loading work assignments…</div>
+          : myItems.length === 0 ? <div className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center"><ClipboardList className="mx-auto mb-3 text-slate-400" size={30}/><h2 className="font-semibold text-slate-800">No work assignments yet</h2><p className="mt-1 text-sm text-slate-500">New work assigned to you or your permitted workspace will appear here.</p></div>
+          : <div className="space-y-3">{myItems.map((item) => {
             const reviewerId = idOf(item.reviewer);
             const isReviewer = reviewerId === employeeId;
             const isAssignee = idOf(item.assignedTo) === employeeId;
