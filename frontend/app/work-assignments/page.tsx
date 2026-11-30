@@ -34,6 +34,7 @@ const dateOf = (value: string) => new Date(value).toLocaleDateString("en-IN", { 
 
 function WorkAssignmentsPage() {
   const [role, setRole] = useState<Role>("employee");
+  const [employeeId, setEmployeeId] = useState("");
   const [items, setItems] = useState<Assignment[]>([]);
   const [options, setOptions] = useState<Options>({ departments: [], teams: [], employees: [] });
   const [loading, setLoading] = useState(true);
@@ -69,6 +70,7 @@ function WorkAssignmentsPage() {
     try {
       const user = JSON.parse(sessionStorage.getItem("hrms_user") || "{}");
       setRole(user.role || "employee");
+      setEmployeeId(user.employeeId || "");
       const [work, master] = await Promise.all([
         api("/work-assignments"),
         ["admin", "hr", "manager", "team_leader"].includes(user.role) ? api("/work-assignments/options") : Promise.resolve({ data: { departments: [], teams: [], employees: [] } })
@@ -169,8 +171,8 @@ function WorkAssignmentsPage() {
           : myItems.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center"><ClipboardList className="mx-auto mb-3 text-slate-400" size={30}/><h2 className="font-semibold text-slate-800">No work assignments yet</h2><p className="mt-1 text-sm text-slate-500">New work assigned to you or your permitted workspace will appear here.</p></div>
           : <div className="space-y-4">{myItems.map((item) => {
             const reviewerId = idOf(item.reviewer);
-            const isReviewer = reviewerId === (JSON.parse(typeof window !== "undefined" ? sessionStorage.getItem("hrms_user") || "{}" : "{}").employeeId || "");
-            const isAssignee = idOf(item.assignedTo) === (JSON.parse(typeof window !== "undefined" ? sessionStorage.getItem("hrms_user") || "{}" : "{}").employeeId || "");
+            const isReviewer = reviewerId === employeeId;
+            const isAssignee = idOf(item.assignedTo) === employeeId;
             const canReview = isReviewer && item.status === "submitted_for_review";
             const canUpdate = isAssignee && !["completed", "submitted_for_review"].includes(item.status);
             const teamId = idOf(item.team);
