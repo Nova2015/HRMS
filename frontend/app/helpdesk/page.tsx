@@ -9,7 +9,6 @@ import {
   UserRound, X, XCircle, Wrench
 } from "lucide-react";
 import AuthGuard from "../components/AuthGuard";
-import WorkAssignmentsPanel from "../work-assignments/WorkAssignmentsPanel";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 const categories = [
@@ -314,9 +313,12 @@ function HelpdeskContent() {
               </article>)}
             </div>
           )}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:px-7">
+            <div><h3 className="text-sm font-bold text-slate-800">Work Assignment</h3><p className="mt-0.5 text-xs text-slate-500">Assign work, delegate tasks and track completion.</p></div>
+            <Link href="/work-assignments" className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"><ArrowUpRight size={15}/>Open Work Assignment</Link>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-5 py-3 text-xs text-slate-400"><span>Showing up to 200 latest tickets</span><span className="inline-flex items-center gap-1"><ShieldCheck size={13} />Private ticket access</span></div>
         </section>
-        <WorkAssignmentsPanel />
         <p className="mt-4 text-center text-xs text-slate-400">Employees can view tickets they created or were assigned. Managers are limited to their department; Founder Manager and Admin have organization-wide access.</p>
       </div>
     </main>
