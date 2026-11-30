@@ -313,7 +313,7 @@ function HelpdeskContent() {
                   </div>}
                   {!canManage && <div className="shrink-0 text-right"><p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Assigned to</p><p className="mt-1 text-xs font-semibold text-slate-600">{item.assignedTo ? `${employeeName(item.assignedTo.employee)} · ${item.assignedTo.role.toUpperCase()}` : "Awaiting assignment"}</p></div>}
                 </div>
-              </article>)}
+              </article></div>)}
             </div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:px-7">

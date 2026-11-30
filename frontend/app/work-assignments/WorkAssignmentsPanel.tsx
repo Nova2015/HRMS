@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ClipboardList, Plus, GitBranch, CheckCircle2, RotateCcw, Clock3 } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ClipboardList, Plus, GitBranch, CheckCircle2, RotateCcw, Clock3 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 type Role = "admin" | "hr" | "manager" | "team_leader" | "employee";
@@ -137,7 +138,12 @@ export default function WorkAssignmentsPanel() {
     <section id="work-assignment" className="w-full">
       <div className="mx-auto w-full max-w-7xl">
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-          <div><h1 className="text-xl font-bold text-slate-900">Work Assignment &amp; Tracking</h1><p className="mt-1 text-sm text-slate-500">Assign, delegate, track progress and review completion.</p></div>
+          <div className="flex min-w-0 items-start gap-3">
+            <Link href="/helpdesk" className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              <ArrowLeft size={16} /> Back
+            </Link>
+            <div><h1 className="text-xl font-bold text-slate-900">Work Assignment &amp; Tracking</h1><p className="mt-1 text-sm text-slate-500">Assign, delegate, track progress and review completion.</p></div>
+          </div>
           {canCreate && <button type="button" onClick={() => setShowCreate(!showCreate)} className={buttonClass}><Plus size={16}/>Assign Work</button>}
         </header>
 

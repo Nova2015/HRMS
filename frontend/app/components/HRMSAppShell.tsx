@@ -94,8 +94,8 @@ export default function HRMSAppShell({ children, onLogout, showLogout = true }: 
         ? teamLeaderLinks
         : employeeLinks;
   const workspaceLabel = role === "team_leader" ? "Team Leader Workspace" : "Workspace";
-  const active = useMemo(() => links.find((item) => item.href !== "/" && (pathname === item.href || pathname.startsWith(item.href + "/")))?.href || (pathname === "/" ? "/" : ""), [links, pathname]);
-  const pageTitle = links.find((item) => item.href === active)?.label || (pathname === "/" ? "Dashboard" : "HRMS Workspace");
+  const active = useMemo(() => links.find((item) => item.href !== "/" && (pathname === item.href || pathname.startsWith(item.href + "/") || (pathname === "/work-assignments" && item.href === "/helpdesk")))?.href || (pathname === "/" ? "/" : ""), [links, pathname]);
+  const pageTitle = pathname === "/work-assignments" ? "Work Assignment" : links.find((item) => item.href === active)?.label || (pathname === "/" ? "Dashboard" : "HRMS Workspace");
   const sidebar = (
     <aside className="flex h-full w-[min(258px,88vw)] shrink-0 flex-col border-r border-white/70 bg-white/75 px-4 py-5 shadow-[8px_0_40px_-32px_rgba(71,85,105,.35)] backdrop-blur-2xl">
       <div className="mb-8 flex items-center justify-between gap-2"><Link href="/" className="flex min-w-0 items-center gap-3 rounded-2xl px-2 py-1.5">
