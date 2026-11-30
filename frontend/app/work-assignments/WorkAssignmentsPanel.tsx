@@ -136,7 +136,7 @@ export default function WorkAssignmentsPanel() {
   const stat = (label: string, count: number) => <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-medium text-slate-500">{label}</p><p className="mt-1 text-2xl font-bold text-slate-900">{count}</p></div>;
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
+    <section id="work-assignment" className="scroll-mt-24 min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div><Link href="/" className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-700"><ArrowLeft size={15}/>Dashboard</Link>
@@ -205,7 +205,7 @@ export default function WorkAssignmentsPanel() {
             </article>;
           })}</div>}
       </div>
-    </main>
+    </section>
   );
 }
 
