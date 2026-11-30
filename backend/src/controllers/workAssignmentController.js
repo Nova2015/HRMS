@@ -109,11 +109,21 @@ export const getWorkAssignmentOptions = async (req, res) => {
     }
 };
 
+export const getTeamLeaderWorkFilter = (employeeId) => ({
+    $or: [
+        { assignedTo: employeeId },
+        { assignedBy: employeeId }
+    ]
+});
+
 export const getWorkAssignments = async (req, res) => {
     try {
         const access = await getAccess(req);
         if (req.user.role === "team_leader") {
-            access.filter.team = access.employee?.team || null;
+            if (!access.employee?._id) return fail(res, 403, "Active Team Leader employee profile is required");
+            // Team Leaders can see their own assigned work and only the work
+            // they personally assigned/delegated. Never expose the whole team queue.
+            access.filter = getTeamLeaderWorkFilter(access.employee._id);
         }
         if (req.query.status) access.filter.status = req.query.status;
         if (req.query.mine === "true") access.filter.assignedTo = req.user.employeeId;
