@@ -111,9 +111,13 @@ function WorkAssignmentsPage() {
   };
 
   const updateStatus = async (item: Assignment, status: Assignment["status"]) => {
+    const completionRemarks = status === "submitted_for_review"
+      ? window.prompt("Completion remarks / work summary:")
+      : "";
+    if (completionRemarks === null) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const result = await api(`/work-assignments/${item._id}/status`, { method: "PATCH", body: JSON.stringify({ status, completionRemarks: status === "submitted_for_review" ? window.prompt("Completion remarks / work summary:") || "" : "", note: "" }) });
+      const result = await api(`/work-assignments/${item._id}/status`, { method: "PATCH", body: JSON.stringify({ status, completionRemarks: completionRemarks || "", note: "" }) });
       setNotice(result.message); await load();
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to update work"); }
     finally { setBusy(false); }
@@ -189,7 +193,13 @@ function WorkAssignmentsPage() {
               {item.completionRemarks && <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600"><b>Completion remarks:</b> {item.completionRemarks}</p>}
               {!!item.history?.length && <details className="mt-3 border-t border-slate-100 pt-3"><summary className="cursor-pointer text-xs font-semibold text-slate-600">Assignment history ({item.history.length})</summary><ol className="mt-2 space-y-2">{item.history.map((entry) => <li key={entry.createdAt + entry.action} className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600"><span className="font-semibold text-slate-800">{entry.action.replaceAll("_", " ")}</span> · {nameOf(entry.actorEmployee)} · {new Date(entry.createdAt).toLocaleString("en-IN")}{entry.note ? <p className="mt-1">{entry.note}</p> : null}</li>)}</ol></details>}
               {(canUpdate || canReview || isTeamTask) && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-                {canUpdate && <><button disabled={busy} onClick={() => void updateStatus(item,"accepted")} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Accept</button><button disabled={busy} onClick={() => void updateStatus(item,"in_progress")} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Start / Continue</button><button disabled={busy} onClick={() => void updateStatus(item,"on_hold")} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">On Hold</button><button disabled={busy} onClick={() => void updateStatus(item,"submitted_for_review")} className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">Submit for Review</button></>}
+                {canUpdate && <>
+                  {item.status === "assigned" && <button disabled={busy} onClick={() => void updateStatus(item,"accepted")} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Accept</button>}
+                  {["assigned","accepted","in_progress","on_hold","pending","rework_required"].includes(item.status) && <button disabled={busy} onClick={() => void updateStatus(item,"in_progress")} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Start / Continue</button>}
+                  {["accepted","in_progress","on_hold"].includes(item.status) && <button disabled={busy} onClick={() => void updateStatus(item,"pending")} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Mark Pending</button>}
+                  {["accepted","in_progress","pending"].includes(item.status) && <button disabled={busy} onClick={() => void updateStatus(item,"on_hold")} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">On Hold</button>}
+                  {item.status === "in_progress" && <button disabled={busy} onClick={() => void updateStatus(item,"submitted_for_review")} className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">Submit for Review</button>}
+                </>}
                 {canReview && <><button disabled={busy} onClick={() => void review(item,"approve")} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white"><CheckCircle2 size={14}/>Approve &amp; Complete</button><button disabled={busy} onClick={() => void review(item,"rework")} className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"><RotateCcw size={14}/>Return for Rework</button></>}
                 {isTeamTask && <div className="flex w-full flex-wrap items-center gap-2 rounded-lg bg-indigo-50 p-3"><span className="text-xs font-semibold text-indigo-800">Delegate to team member</span><select className="min-w-[190px] flex-1 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs" value={delegateId} onChange={(e) => setDelegateId(e.target.value)}><option value="">Select member</option>{members.map((m) => <option key={m._id} value={m._id}>{m.firstName} {m.lastName} — {m.employeeCode}</option>)}</select><input className="w-20 rounded-lg border border-indigo-200 px-2 py-2 text-xs" type="number" min="1" max="3650" value={delegateDays} onChange={(e) => setDelegateDays(e.target.value)} aria-label="Delegated given days"/><input className="min-w-[160px] flex-1 rounded-lg border border-indigo-200 px-3 py-2 text-xs" value={delegateTitle} onChange={(e) => setDelegateTitle(e.target.value)} placeholder="Subtask title (optional)"/><button disabled={busy || !delegateId} onClick={() => void delegate(item)} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white">Delegate</button></div>}
               </div>}
