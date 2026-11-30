@@ -57,6 +57,43 @@ const populateAssignment = (query) => query
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 
+export const getWorkAssignmentOptions = async (req, res) => {
+    try {
+        const access = await getAccess(req);
+        const departmentFilter = access.organizationWide
+            ? { isActive: true }
+            : { _id: access.employee?.department, isActive: true };
+        const departments = await (await import("../models/Department.js")).default
+            .find(departmentFilter).select("_id name code").sort({ name: 1 });
+        const departmentIds = departments.map((item) => item._id);
+        const teams = await Team.find({
+            department: { $in: departmentIds },
+            isActive: true,
+            ...(req.user.role === "team_leader" ? { _id: access.employee?.team } : {})
+        }).select("_id name code department primaryTeamLeader").sort({ name: 1 });
+        const teamIds = teams.map((item) => item._id);
+        const employees = await Employee.find({
+            department: { $in: departmentIds },
+            team: { $in: teamIds },
+            employmentStatus: "active",
+            isArchived: { $ne: true }
+        }).select("_id employeeCode firstName lastName department team").sort({ firstName: 1, lastName: 1 });
+        const users = await User.find({
+            employee: { $in: employees.map((item) => item._id) },
+            isActive: true,
+            role: { $in: ["employee", "team_leader"] }
+        }).select("employee role");
+        const rolesByEmployee = new Map(users.map((item) => [item.employee.toString(), item.role]));
+        const eligibleEmployees = employees
+            .filter((item) => rolesByEmployee.has(item._id.toString()))
+            .map((item) => ({ ...item.toObject(), accountRole: rolesByEmployee.get(item._id.toString()) }));
+        return res.json({ success: true, data: { departments, teams, employees: eligibleEmployees } });
+    } catch (error) {
+        console.error("Get work assignment options:", error.message);
+        return fail(res, 500, "Unable to load work assignment options");
+    }
+};
+
 export const getWorkAssignments = async (req, res) => {
     try {
         const access = await getAccess(req);
