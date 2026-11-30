@@ -241,6 +241,13 @@ export const updateMyWorkStatus = async (req, res) => {
         const assignment = await WorkAssignment.findOne({ _id: req.params.id, assignedTo: req.user.employeeId });
         if (!assignment) return fail(res, 404, "Assigned work not found");
         if (["completed", "submitted_for_review"].includes(assignment.status)) return fail(res, 409, "This work is not available for status updates");
+        if (status === "submitted_for_review") {
+            const openChildren = await WorkAssignment.countDocuments({
+                parentAssignment: assignment._id,
+                status: { $ne: "completed" }
+            });
+            if (openChildren > 0) return fail(res, 409, "Complete or close all delegated child work before submitting the parent assignment for review");
+        }
         const fromStatus = assignment.status;
         const now = new Date();
         const note = String(req.body.note || "").trim().slice(0, 2000);
