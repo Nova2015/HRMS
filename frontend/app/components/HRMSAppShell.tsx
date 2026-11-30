@@ -26,6 +26,7 @@ const adminLinks = [
   { label: "Documents", href: "/documents", icon: FileText },
   { label: "Work & Helpdesk", href: "/helpdesk", icon: Headset },
   { label: "Work Assignment", href: "/work-assignments", icon: ClipboardList },
+  { label: "Work Assignment", href: "/work-assignments", icon: ClipboardList },
   { label: "Shift Management", href: "/shifts", icon: CalendarCheck },
   { label: "Organization", href: "/organization", icon: Building2 },
   { label: "Performance", href: "/performance", icon: Award },
@@ -43,6 +44,7 @@ const employeeLinks = [
   { label: "Expenses", href: "/expenses", icon: ReceiptText },
   { label: "Documents", href: "/documents", icon: FileText },
   { label: "Work & Helpdesk", href: "/helpdesk", icon: Headset },
+  { label: "Work Assignment", href: "/work-assignments", icon: ClipboardList },
   { label: "Performance", href: "/performance", icon: Award },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
@@ -63,6 +65,7 @@ const teamLeaderLinks = [
   { label: "Expenses", href: "/expenses", icon: ReceiptText },
   { label: "Documents", href: "/documents", icon: FileText },
   { label: "Work & Helpdesk", href: "/helpdesk", icon: Headset },
+  { label: "Work Assignment", href: "/work-assignments", icon: ClipboardList },
   { label: "Performance", href: "/performance", icon: Award },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
