@@ -89,6 +89,32 @@ export default function WorkAssignmentsPanel() {
   const canCreate = ["admin", "hr", "manager"].includes(role);
   const canDelegate = role === "team_leader";
   const myItems = items;
+  // Dashboard metrics intentionally count only work created/delegated by this Team Leader.
+  const myDelegations = useMemo(
+    () => items.filter((item) => idOf(item.assignedBy) === employeeId),
+    [items, employeeId]
+  );
+  const trackingSummary = useMemo(() => ({
+    total: myDelegations.length,
+    pending: myDelegations.filter((item) => ["assigned", "accepted", "pending", "on_hold", "rework_required", "submitted_for_review"].includes(item.status)).length,
+    inProgress: myDelegations.filter((item) => item.status === "in_progress").length,
+    completed: myDelegations.filter((item) => item.status === "completed").length,
+    overdue: myDelegations.filter((item) => item.status !== "completed" && new Date(item.dueDate) < new Date()).length
+  }), [myDelegations]);
+  const memberTracking = useMemo(() => {
+    const groups = new Map<string, { person: Person | string; total: number; pending: number; inProgress: number; completed: number; overdue: number }>();
+    myDelegations.forEach((item) => {
+      const memberId = idOf(item.assignedTo);
+      const current = groups.get(memberId) || { person: item.assignedTo, total: 0, pending: 0, inProgress: 0, completed: 0, overdue: 0 };
+      current.total += 1;
+      if (item.status === "completed") current.completed += 1;
+      else if (item.status === "in_progress") current.inProgress += 1;
+      else current.pending += 1;
+      if (item.status !== "completed" && new Date(item.dueDate) < new Date()) current.overdue += 1;
+      groups.set(memberId, current);
+    });
+    return Array.from(groups.values()).sort((a, b) => nameOf(a.person).localeCompare(nameOf(b.person)));
+  }, [myDelegations]);
 
   const createWork = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
@@ -163,6 +189,26 @@ export default function WorkAssignmentsPanel() {
           </div>
           <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={() => setShowCreate(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm">Cancel</button><button disabled={busy} className={buttonClass}>Save Assignment</button></div>
         </form>}
+
+        {canDelegate && !loading && <section aria-label="My team work tracking" className="mb-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-base font-bold text-slate-900">My Delegated Work Tracking</h2><p className="text-xs text-slate-500">Only tasks assigned or delegated by you are included in these team metrics.</p></div></div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {[
+              ["Total", trackingSummary.total],
+              ["Pending", trackingSummary.pending],
+              ["In Progress", trackingSummary.inProgress],
+              ["Completed", trackingSummary.completed],
+              ["Overdue", trackingSummary.overdue]
+            ].map(([label, value]) => <div key={label} className="rounded-lg border border-slate-200 bg-white px-3 py-3"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-xl font-bold tabular-nums text-slate-900">{value}</p></div>)}
+          </div>
+          {memberTracking.length > 0 && <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <div className="border-b border-slate-100 px-4 py-3"><h3 className="text-sm font-semibold text-slate-800">Member-wise Delegation Status</h3></div>
+            <table className="w-full min-w-[620px] text-left text-xs">
+              <thead className="bg-slate-50 text-slate-500"><tr><th className="px-4 py-3 font-semibold">Team Member</th><th className="px-3 py-3 font-semibold">Total</th><th className="px-3 py-3 font-semibold">Pending</th><th className="px-3 py-3 font-semibold">In Progress</th><th className="px-3 py-3 font-semibold">Completed</th><th className="px-3 py-3 font-semibold">Overdue</th></tr></thead>
+              <tbody>{memberTracking.map((member, index) => <tr key={idOf(member.person) || index} className="border-t border-slate-100"><td className="px-4 py-3 font-medium text-slate-800">{nameOf(member.person)}</td><td className="px-3 py-3 tabular-nums">{member.total}</td><td className="px-3 py-3 tabular-nums">{member.pending}</td><td className="px-3 py-3 tabular-nums">{member.inProgress}</td><td className="px-3 py-3 tabular-nums">{member.completed}</td><td className="px-3 py-3 tabular-nums">{member.overdue}</td></tr>)}</tbody>
+            </table>
+          </div>}
+        </section>}
 
         {loading ? <div className="rounded-lg border border-slate-200 bg-white p-5 text-center text-sm text-slate-500">Loading work assignments…</div>
           : myItems.length === 0 ? <div className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center"><ClipboardList className="mx-auto mb-3 text-slate-400" size={30}/><h2 className="font-semibold text-slate-800">No work assignments yet</h2><p className="mt-1 text-sm text-slate-500">New work assigned to you or your permitted workspace will appear here.</p></div>
