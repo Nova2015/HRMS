@@ -54,7 +54,8 @@ const populateAssignment = (query) => query
     .populate("rootAssignment", "title")
     .populate("assignedBy", "employeeCode firstName lastName")
     .populate("assignedTo", "employeeCode firstName lastName")
-    .populate("reviewer", "employeeCode firstName lastName");
+    .populate("reviewer", "employeeCode firstName lastName")
+    .populate("history.actorEmployee", "employeeCode firstName lastName");
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 
