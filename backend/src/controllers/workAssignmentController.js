@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import WorkAssignment from "../models/WorkAssignment.js";
 import Employee from "../models/Employee.js";
 import Team from "../models/Team.js";
+import Department from "../models/Department.js";
 import User from "../models/User.js";
 
 const activeEmployee = (id) => Employee.findOne({
@@ -63,8 +64,7 @@ export const getWorkAssignmentOptions = async (req, res) => {
         const departmentFilter = access.organizationWide
             ? { isActive: true }
             : { _id: access.employee?.department, isActive: true };
-        const departments = await (await import("../models/Department.js")).default
-            .find(departmentFilter).select("_id name code").sort({ name: 1 });
+        const departments = await Department.find(departmentFilter).select("_id name code").sort({ name: 1 });
         const departmentIds = departments.map((item) => item._id);
         const teams = await Team.find({
             department: { $in: departmentIds },
