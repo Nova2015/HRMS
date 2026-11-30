@@ -73,6 +73,7 @@ const workAssignmentSchema = new mongoose.Schema(
 );
 
 workAssignmentSchema.index({ assignedTo: 1, status: 1, dueDate: 1 });
+workAssignmentSchema.index({ assignedBy: 1, status: 1, dueDate: 1 });
 workAssignmentSchema.index({ reviewer: 1, status: 1, updatedAt: -1 });
 workAssignmentSchema.index({ department: 1, team: 1, createdAt: -1 });
 workAssignmentSchema.index({ rootAssignment: 1, createdAt: 1 });
