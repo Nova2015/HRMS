@@ -5,6 +5,20 @@ import Team from "../models/Team.js";
 import Department from "../models/Department.js";
 import User from "../models/User.js";
 
+export const WORK_STATUS_TRANSITIONS = Object.freeze({
+    assigned: ["accepted", "in_progress"],
+    accepted: ["in_progress", "on_hold", "pending"],
+    in_progress: ["on_hold", "pending", "submitted_for_review"],
+    on_hold: ["in_progress", "pending"],
+    pending: ["in_progress", "on_hold"],
+    rework_required: ["in_progress"],
+    submitted_for_review: [],
+    completed: []
+});
+
+export const isWorkStatusTransitionAllowed = (fromStatus, toStatus) =>
+    WORK_STATUS_TRANSITIONS[fromStatus]?.includes(toStatus) === true;
+
 const activeEmployee = (id) => Employee.findOne({
     _id: id, employmentStatus: "active", isArchived: { $ne: true }
 }).select("_id department team designation").populate("designation", "name");
@@ -237,11 +251,12 @@ export const updateMyWorkStatus = async (req, res) => {
     try {
         if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, "Invalid work assignment ID");
         const status = String(req.body.status || "");
-        const allowed = new Set(["accepted", "in_progress", "on_hold", "pending", "submitted_for_review"]);
-        if (!allowed.has(status)) return fail(res, 400, "Invalid work status");
         const assignment = await WorkAssignment.findOne({ _id: req.params.id, assignedTo: req.user.employeeId });
         if (!assignment) return fail(res, 404, "Assigned work not found");
-        if (["completed", "submitted_for_review"].includes(assignment.status)) return fail(res, 409, "This work is not available for status updates");
+        const fromStatus = assignment.status;
+        if (!isWorkStatusTransitionAllowed(fromStatus, status)) {
+            return fail(res, 409, `Cannot change work status from ${fromStatus} to ${status}`);
+        }
         if (status === "submitted_for_review") {
             const openChildren = await WorkAssignment.countDocuments({
                 parentAssignment: assignment._id,
@@ -249,11 +264,10 @@ export const updateMyWorkStatus = async (req, res) => {
             });
             if (openChildren > 0) return fail(res, 409, "Complete or close all delegated child work before submitting the parent assignment for review");
         }
-        const fromStatus = assignment.status;
         const now = new Date();
         const note = String(req.body.note || "").trim().slice(0, 2000);
         const update = { status, $inc: { version: 1 } };
-        if (status === "accepted") update.acceptedAt = now;
+        if (status === "accepted" && !assignment.acceptedAt) update.acceptedAt = now;
         if (status === "in_progress" && !assignment.startedAt) update.startedAt = now;
         if (status === "submitted_for_review") {
             update.submittedAt = now;
