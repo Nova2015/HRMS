@@ -1,6 +1,7 @@
 import express from "express";
 import {
     getWorkAssignments,
+    getWorkAssignmentOptions,
     createWorkAssignment,
     delegateWorkAssignment,
     updateMyWorkStatus,
@@ -13,6 +14,7 @@ import { auditAction } from "../middleware/auditLogMiddleware.js";
 const router = express.Router();
 router.use(protect);
 
+router.get("/options", authorizeRoles("admin", "hr", "manager", "team_leader"), getWorkAssignmentOptions);
 router.get("/", authorizeRoles("admin", "hr", "manager", "team_leader", "employee"), getWorkAssignments);
 router.post("/", authorizeRoles("admin", "hr", "manager"), auditAction("work_assignment", "work.created"), createWorkAssignment);
 router.post("/:id/delegate", authorizeRoles("team_leader"), auditAction("work_assignment", "work.delegated"), delegateWorkAssignment);
