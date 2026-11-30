@@ -14,11 +14,7 @@ import {
   SpinnerGap,
 } from "@phosphor-icons/react";
 
-const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
-const API_URL = (configuredApiUrl && !/localhost|127\.0\.0\.1/i.test(configuredApiUrl)
-  ? configuredApiUrl
-  : "https://hrms-57dk.onrender.com/api"
-).replace(/\/$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000/api").replace(/\/$/, "");
 
 export default function LoginPage() {
   const router = useRouter();
